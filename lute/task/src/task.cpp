@@ -52,7 +52,7 @@ static void yieldLuaStateFor(lua_State* L, uint64_t milliseconds, bool putDeltaT
     WaitData* yield = new WaitData();
     uv_timer_init(getRuntimeLoop(L), &yield->uvTimer);
 
-    yield->resumptionToken = getResumeToken(L);
+    yield->resumptionToken = getResumeTokenForThread(L);
     yield->startedAtMs = uv_now(getRuntimeLoop(L));
     yield->uvTimer.data = yield;
     yield->putDeltaTimeOnStack = putDeltaTimeOnStack;
@@ -195,6 +195,7 @@ int lua_spawn(lua_State* L)
 
 int lua_deferSelf(lua_State* L)
 {
+    checkYieldable(L);
     lua_pushthread(L);
     LuaThread newThread{L, "task.deferSelf"};
     newThread.defer();
@@ -304,6 +305,7 @@ int lua_wait(lua_State* L)
         break;
     };
 
+    checkYieldable(L);
     yieldLuaStateFor(L, milliseconds, true, 0);
 
     return lua_yield(L, 0);

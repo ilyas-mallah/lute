@@ -493,7 +493,19 @@ void ResumeTokenData::complete(std::function<int(lua_State*)> cont)
     runtime->releasePendingToken();
 }
 
+void checkYieldable(lua_State* L)
+{
+    if (!lua_isyieldable(L))
+        luaL_error(L, "attempt to yield across metamethod/C-call boundary");
+}
+
 ResumeToken getResumeToken(lua_State* L)
+{
+    checkYieldable(L);
+    return getResumeTokenForThread(L);
+}
+
+ResumeToken getResumeTokenForThread(lua_State* L)
 {
     ResumeToken token = std::make_shared<ResumeTokenData>();
     token->runtime = getRuntime(L);

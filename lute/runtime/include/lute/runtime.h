@@ -203,6 +203,13 @@ struct ResumeTokenData
     bool completed = false;
 };
 
+// Raises the error lua_yield would raise if L cannot yield. Call it before starting anything the yield waits for.
+void checkYieldable(lua_State* L);
+
+// For the running thread, which yields next. Raises if it cannot, since the token would resume it at an unrelated yield.
 ResumeToken getResumeToken(lua_State* L);
+
+// For a thread that is not running, such as the one task.delay resumes.
+ResumeToken getResumeTokenForThread(lua_State* L);
 
 lua_State* setupState(Runtime& runtime, std::function<void(lua_State*)> doBeforeSandbox);

@@ -753,10 +753,11 @@ int close_impl(lua_State* L, UVFile* handle)
         luaL_errorL(L, "File handle is already closed");
     }
 
+    uvutils::ScopedUVRequest<FSClose> req{L};
+
     auto fd = handle->fd.value();
     handle->fd = std::nullopt;
 
-    uvutils::ScopedUVRequest<FSClose> req{L};
     uv_fs_close(
         req->getLoop(),
         &req->req,

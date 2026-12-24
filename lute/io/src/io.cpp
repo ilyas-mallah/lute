@@ -129,6 +129,8 @@ static int writeTo(lua_State* L, int fd, const char* streamName)
     if (toWrite.empty())
         return 0;
 
+    checkYieldable(L);
+
     auto handle = std::make_shared<IOHandle>();
     handle->loop = getRuntimeLoop(L);
 
